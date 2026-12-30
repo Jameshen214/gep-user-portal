@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>GEP - Application</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f5f9;
+    color: #263247;
+}
+
+header {
+    background: #142b4a;
+    color: white;
+    padding: 25px 20px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+}
+
+header p {
+    margin: 0;
+    color: #d8e0eb;
+    font-size: 13px;
+}
+
+.container {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 0 15px;
+}
+
+.form-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+}
+
+.section-title {
+    color: #b18a35;
+    border-bottom: 1px solid #e8e8e8;
+    padding-bottom: 10px;
+    margin: 25px 0 18px;
+    font-size: 18px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 17px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+label {
+    font-size: 14px;
+    margin-bottom: 7px;
+    font-weight: 600;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d7dce4;
+    border-radius: 6px;
+    font-size: 14px;
+    background: white;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.notice {
+    background: #fff8e8;
+    color: #725719;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 25px;
+    background: #142b4a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#message {
+    display: none;
+    padding: 12px;
+    margin-top: 15px;
+    background: #fdeaea;
+    color: #a12626;
+    border-radius: 6px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.back-link {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #142b4a;
+    text-decoration: none;
+}
+
+/* FULL PAGE SUCCESS SCREEN */
+
+#successScreen {
+    display: none;
+    min-height: 75vh;
+    background: white;
+    padding: 35px 20px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+    text-align: center;
+}
+
+.success-content {
+    max-width: 550px;
+    margin: 70px auto;
+}
+
+.success-icon {
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    border: 3px solid #142b4a;
+    color: #142b4a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    margin: 0 auto 25px;
+}
+
+.success-content h2 {
+    color: #142b4a;
+    font-size: 25px;
+}
+
+.success-content p {
+    color: #626e7e;
+    line-height: 1.7;
+}
+
+.status-box {
+    border: 1px solid #dce1e9;
+    border-radius: 8px;
+    padding: 18px;
+    margin: 25px 0;
+    background: #f7f8fa;
+}
+
+.status-box strong {
+    display: block;
+    color: #142b4a;
+    font-size: 20px;
+    margin-top: 8px;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #777;
+    font-size: 12px;
+}
+
+@media(max-width: 600px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-card {
+        padding: 18px;
+    }
+
+    .success-content {
+        margin: 40px auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Government Empowerment Portal</h1>
+    <p>GEP Independent Information Platform</p>
+</header>
+
+<div class="container">
+
+<div class="form-card" id="formScreen">
+
+<h2>Application Form</h2>
+
+<form id="applicationForm">
+
+<h3 class="section-title">Personal Information</h3>
+
+<div class="grid">
+
+<div class="form-group">
+<label for="fullName">Full Name</label>
+<input type="text" id="fullName" required>
+</div>
+
+<div class="form-group">
+<label for="dob">Date of Birth</label>
+<input type="date" id="dob" required>
+</div>
+
+<div class="form-group">
+<label for="email">Email Address</label>
+<input type="email" id="email" required>
+</div>
+
+<div class="form-group">
+<label for="phone">Phone Number</label>
+<input type="tel" id="phone" required>
+</div>
+
+<div class="form-group full-width">
+<label for="address">Residential Address</label>
+<input type="text" id="address" required>
+</div>
+
+<div class="form-group">
+<label for="city">City</label>
+<input type="text" id="city" required>
+</div>
+
+<div class="form-group">
+<label for="state">State</label>
+<input type="text" id="state" required>
+</div>
+
+</div>
+
+<h3 class="section-title">Identity Information</h3>
+
+<div class="grid">
+
+<div class="form-group">
+<label for="SSN">SSN</label>
+<input
+    type="text"
+    id="SSN"
+    placeholder="000-00-0000"
+    pattern="\d{3}-\d{2}-\d{4}"
+    title="Enter your SSN in the format XXX-XX-XXXX"
+    required>
+</div>
+
+<div class="form-group">
+<label for="idType">ID Type</label>
+<select id="idType" required>
+    <option value="">Select ID Type</option>
+    <option value="Driving Licence">Driving Licence</option>
+    <option value="State ID">State ID</option>
+    <option value="Passport">Passport</option>
+    <option value="Other">Other</option>
+</select>
+</div>
+
+<div class="form-group">
+<label for="ID">ID Number</label>
+<input
+    type="text"
+    id="ID"
+    placeholder="ID Number"
+    pattern="[A-Za-z0-9-]{4,30}"
+    title="Enter your ID number"
+    required>
+</div>
+
+<div class="form-group">
+<label for="frontImage">Front Image</label>
+<input
+    type="file"
+    id="frontImage"
+    accept="image/jpeg,image/png,image/webp"
+    required>
+</div>
+
+<div class="form-group">
+<label for="backImage">Back Image</label>
+<input
+    type="file"
+    id="backImage"
+    accept="image/jpeg,image/png,image/webp"
+    required>
+</div>
+
+</div>
+
+<h3 class="section-title">Assistance Information</h3>
+
+<div class="grid">
+
+<div class="form-group">
+<label for="category">Assistance Program</label>
+<select id="category" required>
+    <option value="">Select Program</option>
+    <option value="General Assistance">General Assistance</option>
+    <option value="Housing">Housing</option>
+    <option value="Education">Education</option>
+    <option value="Employment">Employment</option>
+</select>
+</div>
+
+<div class="form-group">
+<label for="ageGroup">Age Group</label>
+<select id="ageGroup" required>
+    <option value="">Select Age Group</option>
+    <option value="18-24">18-24</option>
+    <option value="25-34">25-34</option>
+    <option value="35-44">35-44</option>
+    <option value="45-54">45-54</option>
+    <option value="55+">55+</option>
+</select>
+</div>
+
+<div class="form-group full-width">
+<label for="additionalInfo">Additional Information</label>
+<textarea id="additionalInfo"></textarea>
+</div>
+
+</div>
+
+<button type="submit" id="submitButton">
+Submit Application
+</button>
+
+<div id="message"></div>
+
+</form>
+
+<a href="dashboard.html" class="back-link">
+Back to Dashboard
+</a>
+
+</div>
+
+
+<!-- FULL PAGE SUBMISSION CONFIRMATION -->
+
+<div id="successScreen">
+
+    <div class="success-content">
+
+        <div class="success-icon">✓</div>
+
+        <h2>Application Submitted Successfully</h2>
+
+        <p>
+            Your application has been
+            successfully saved.
+        </p>
+
+        <div class="status-box">
+            Application Status
+            <strong>Pending</strong>
+        </div>
+
+        <p>
+            This is an internal status,
+            not a government approval or benefit decision.
+        </p>
+
+        <a href="dashboard.html" class="back-link">
+            Return to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+</div>
+
+<footer>
+    GEP Independent Information Platform
+</footer>
+
+
+<script type="module">
+
+import { supabase } from "./supabase.js";
+
+const form = document.getElementById("applicationForm");
+
+const message = document.getElementById("message");
+
+const submitButton = document.getElementById("submitButton");
+
+const formScreen = document.getElementById("formScreen");
+
+const successScreen = document.getElementById("successScreen");
+
+let currentUser = null;
+
+
+/* CHECK LOGIN */
+
+const { data: authData, error: authError } =
+    await supabase.auth.getUser();
+
+if (authError || !authData?.user) {
+
+    window.location.href = "login.html";
+
+} else {
+
+    currentUser = authData.user;
+
+}
+
+
+/* ERROR MESSAGE */
+
+function showMessage(text) {
+
+    message.style.display = "block";
+
+    message.textContent = text;
+
+}
+
+
+/* IMAGE VALIDATION */
+
+function validateImage(file) {
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    const maxSize = 8 * 1024 * 1024;
+
+    if (!file) {
+        throw new Error("Please select both images.");
+    }
+
+    if (!allowedTypes.includes(file.type)) {
+        throw new Error("Only JPG, PNG and WebP images are allowed.");
+    }
+
+    if (file.size > maxSize) {
+        throw new Error("Each image must be under 8 MB.");
+    }
+
+}
+
+
+/* SUBMIT APPLICATION */
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    if (!currentUser) {
+        showMessage("Please log in before submitting.");
+        return;
+    }
+
+    message.style.display = "none";
+
+    const ssn = document.getElementById("SSN").value.trim();
+
+    const idNumber = document.getElementById("ID").value.trim();
+
+    if (!/^\d{3}-\d{2}-\d{4}$/.test(ssn)) {
+        showMessage("Enter your SSN in the format XXX-XX-XXXX.");
+        return;
+    }
+
+    if (!/^[A-Za-z0-9-]{4,30}$/.test(idNumber)) {
+        showMessage("Enter a valid ID number.");
+        return;
+    }
+
+    const frontImage =
+        document.getElementById("frontImage").files[0];
+
+    const backImage =
+        document.getElementById("backImage").files[0];
+
+    try {
+
+        validateImage(frontImage);
+
+        validateImage(backImage);
+
+    } catch (error) {
+
+        showMessage(error.message);
+
+        return;
+
+    }
+
+    submitButton.disabled = true;
+
+    submitButton.textContent = "Submitting...";
+
+    let frontUploaded = false;
+
+    let backUploaded = false;
+
+    let frontPath = null;
+
+    let backPath = null;
+
+    try {
+
+        const timestamp = Date.now();
+
+        const frontExtension =
+            frontImage.name.split(".").pop().toLowerCase();
+
+        const backExtension =
+            backImage.name.split(".").pop().toLowerCase();
+
+        frontPath =
+            `${currentUser.id}/front-${timestamp}.${frontExtension}`;
+
+        backPath =
+            `${currentUser.id}/back-${timestamp}.${backExtension}`;
+
+
+        /* UPLOAD FRONT IMAGE */
+
+        const { error: frontError } = await supabase.storage
+            .from("gep-uploads")
+            .upload(frontPath, frontImage, {
+                contentType: frontImage.type,
+                upsert: false
+            });
+
+        if (frontError) throw frontError;
+
+        frontUploaded = true;
+
+
+        /* UPLOAD BACK IMAGE */
+
+        const { error: backError } = await supabase.storage
+            .from("gep-uploads")
+            .upload(backPath, backImage, {
+                contentType: backImage.type,
+                upsert: false
+            });
+
+        if (backError) throw backError;
+
+        backUploaded = true;
+
+
+        /* ADDITIONAL INFORMATION */
+
+        const additionalInfo =
+            "ID Type: " +
+            document.getElementById("idType").value +
+            "\n" +
+            document.getElementById("additionalInfo").value.trim();
+
+
+        /* SAVE APPLICATION IN SUPABASE */
+
+        const { error: insertError } = await supabase
+            .from("applications")
+            .insert({
+
+                user_id: currentUser.id,
+
+                full_name:
+                    document.getElementById("fullName").value.trim(),
+
+                date_of_birth:
+                    document.getElementById("dob").value,
+
+                email:
+                    document.getElementById("email").value.trim(),
+
+                phone:
+                    document.getElementById("phone").value.trim(),
+
+                address:
+                    document.getElementById("address").value.trim(),
+
+                city:
+                    document.getElementById("city").value.trim(),
+
+                state:
+                    document.getElementById("state").value.trim(),
+
+                ssn_number: ssn,
+
+                id_number: idNumber,
+
+                ssn_label: "SSN",
+
+                id_label: "ID",
+
+                front_image_path: frontPath,
+
+                back_image_path: backPath,
+
+                assistance_category:
+                    document.getElementById("category").value,
+
+                age_group:
+                    document.getElementById("ageGroup").value,
+
+                additional_information: additionalInfo,
+
+                status: "Pending"
+
+            });
+
+        if (insertError) throw insertError;
+
+
+        /* SHOW FULL PAGE SUCCESS SCREEN */
+
+        formScreen.style.display = "none";
+
+        successScreen.style.display = "block";
+
+        window.scrollTo(0, 0);
+
+
+    } catch (error) {
+
+        console.error("Application submission error:", error);
+
+        /* CLEAN UP PARTIALLY UPLOADED IMAGES */
+
+        const pathsToRemove = [];
+
+        if (frontUploaded && frontPath) {
+            pathsToRemove.push(frontPath);
+        }
+
+        if (backUploaded && backPath) {
+            pathsToRemove.push(backPath);
+        }
+
+        if (pathsToRemove.length > 0) {
+
+            const { error: cleanupError } = await supabase.storage
+                .from("gep-uploads")
+                .remove(pathsToRemove);
+
+            if (cleanupError) {
+                console.error("Image cleanup error:", cleanupError);
+            }
+
+        }
+
+        showMessage(
+            error.message || "Submission failed. Please try again."
+        );
+
+    } finally {
+
+        submitButton.disabled = false;
+
+        submitButton.textContent = "Submit Application";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

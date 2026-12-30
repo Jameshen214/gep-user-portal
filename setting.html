@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEP - Settings</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f5f9;
+    color: #263247;
+}
+
+header {
+    background: #142b4a;
+    color: white;
+    padding: 25px 20px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+}
+
+header p {
+    margin: 0;
+    color: #d8e0eb;
+    font-size: 13px;
+}
+
+.container {
+    max-width: 750px;
+    margin: 30px auto;
+    padding: 0 15px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+    margin-bottom: 20px;
+}
+
+.section-title {
+    color: #b18a35;
+    border-bottom: 1px solid #e8e8e8;
+    padding-bottom: 12px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d7dce4;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    background: #142b4a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+}
+
+#message {
+    display: none;
+    padding: 12px;
+    border-radius: 6px;
+    margin: 15px 0;
+    font-size: 14px;
+}
+
+.back-link {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #142b4a;
+    text-decoration: none;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #777;
+    font-size: 12px;
+}
+
+@media(max-width: 600px) {
+    .card {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Goverment Empowermemt portal</h1>
+    <p>Account Settings</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+
+<h2 class="section-title">Account Information</h2>
+
+<div class="form-group">
+<label>Email Address</label>
+<input type="email" id="email" disabled>
+</div>
+
+</div>
+
+<div class="card">
+
+<h2 class="section-title">Change Password</h2>
+
+<form id="passwordForm">
+
+<div class="form-group">
+<label for="newPassword">New Password</label>
+<input type="password" id="newPassword"
+       minlength="8" required
+       placeholder="Enter new password">
+</div>
+
+<div class="form-group">
+<label for="confirmPassword">Confirm New Password</label>
+<input type="password" id="confirmPassword"
+       minlength="8" required
+       placeholder="Confirm new password">
+</div>
+
+<button type="submit" id="saveButton">
+Update Password
+</button>
+
+</form>
+
+<div id="message"></div>
+
+</div>
+
+<div class="card">
+
+<h2 class="section-title">Sign Out</h2>
+
+<p>Sign out of your current account on this device.</p>
+
+<button type="button" id="logoutButton">
+Sign Out
+</button>
+
+</div>
+
+<a href="dashboard.html" class="back-link">
+Back to Dashboard
+</a>
+
+</div>
+
+
+<script type="module">
+import { supabase } from "./supabase.js";
+
+const message = document.getElementById("message");
+const passwordForm = document.getElementById("passwordForm");
+const saveButton = document.getElementById("saveButton");
+
+function showMessage(text, success = false) {
+    message.style.display = "block";
+    message.style.background = success ? "#e5f6ec" : "#fdeaea";
+    message.style.color = success ? "#176b38" : "#a12626";
+    message.textContent = text;
+}
+
+async function loadAccount() {
+
+    const { data, error } = await supabase.auth.getUser();
+
+    if (error || !data.user) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    document.getElementById("email").value =
+        data.user.email || "";
+}
+
+passwordForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const newPassword =
+        document.getElementById("newPassword").value;
+
+    const confirmPassword =
+        document.getElementById("confirmPassword").value;
+
+    if (newPassword.length < 8) {
+        showMessage("Password must contain at least 8 characters.");
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        showMessage("The passwords do not match.");
+        return;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Updating...";
+
+    try {
+
+        const { error } = await supabase.auth.updateUser({
+            password: newPassword
+        });
+
+        if (error) throw error;
+
+        showMessage("Password updated successfully.", true);
+        passwordForm.reset();
+
+    } catch (error) {
+        showMessage(error.message || "Unable to update password.");
+    } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "Update Password";
+    }
+});
+
+document.getElementById("logoutButton")
+.addEventListener("click", async function() {
+
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+        showMessage(error.message);
+        return;
+    }
+
+    window.location.href = "login.html";
+});
+
+loadAccount();
+</script>
+
+</body>
+</html>

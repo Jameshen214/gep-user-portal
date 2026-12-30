@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account | GEP</title>
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f6fa;
+    color: #263445;
+    min-height: 100vh;
+}
+header {
+    background: #123b68;
+    color: white;
+    padding: 22px 15px;
+    text-align: center;
+}
+header h1 {
+    font-size: 23px;
+    margin-bottom: 6px;
+}
+header p {
+    font-size: 13px;
+}
+.container {
+    width: 92%;
+    max-width: 440px;
+    background: white;
+    margin: 35px auto;
+    padding: 28px 22px;
+    border-radius: 10px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+}
+h2 {
+    text-align: center;
+    margin-bottom: 8px;
+    color: #123b68;
+}
+.intro {
+    text-align: center;
+    font-size: 13px;
+    color: #697586;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+label {
+    display: block;
+    margin: 15px 0 7px;
+    font-size: 14px;
+    font-weight: bold;
+}
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccd5df;
+    border-radius: 6px;
+    font-size: 15px;
+    outline: none;
+}
+input:focus {
+    border-color: #1765a5;
+}
+button {
+    width: 100%;
+    padding: 14px;
+    background: #123b68;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    margin-top: 23px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+.message {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 1.5;
+    display: none;
+}
+.links {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+}
+.links a {
+    color: #1765a5;
+    text-decoration: none;
+    font-weight: bold;
+}
+.notice {
+    background: #eef4fa;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 20px;
+    color: #40536a;
+}
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #718096;
+    font-size: 12px;
+}
+</style>
+</head>
+<body>
+<header>
+    <h1>Government Empowerment Portal</h1>
+    <p>GEP Independent Information Platform</p>
+</header>
+<div class="container">
+<h2>Create Account</h2>
+<p class="intro">
+    Create your account to access the GEP demonstration portal.
+</p>
+<form id="signupForm">
+    <label for="fullname">Full Name</label>
+    <input
+        type="text"
+        id="fullname"
+        placeholder="Enter your full name"
+        maxlength="100"
+        required
+    >
+    <label for="email">Email Address</label>
+    <input
+        type="email"
+        id="email"
+        placeholder="Enter your email"
+        required
+    >
+    <label for="phone">Phone Number</label>
+    <input
+        type="tel"
+        id="phone"
+        placeholder="Enter your phone number"
+        maxlength="25"
+        required
+    >
+    <label for="password">Password</label>
+    <input
+        type="password"
+        id="password"
+        placeholder="Create a password"
+        minlength="8"
+        required
+    >
+    <label for="confirmPassword">Confirm Password</label>
+    <input
+        type="password"
+        id="confirmPassword"
+        placeholder="Confirm your password"
+        minlength="8"
+        required
+    >
+    <button type="submit" id="signupButton">
+        Create Account
+    </button>
+    <div class="message" id="message"></div>
+</form>
+<div class="links">
+    Already have an account?
+    <a href="login.html">Sign in</a>
+</div>
+<div class="notice">
+  
+  
+</div>
+<footer>
+    © 2026 Government Empowerment Portal (GEP)
+</footer>
+<script type="module">
+import { supabase } from "./supabase.js";
+const form = document.getElementById("signupForm");
+const button = document.getElementById("signupButton");
+const message = document.getElementById("message");
+function showMessage(text, success = false) {
+    message.style.display = "block";
+    message.style.background = success ? "#e5f6ec" : "#fdeaea";
+    message.style.color = success ? "#176b38" : "#a12626";
+    message.textContent = text;
+}
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+    const fullName = document.getElementById("fullname").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+    message.style.display = "none";
+    if (fullName.length < 2) {
+        showMessage("Please enter your full name.");
+        return;
+    }
+    if (password.length < 8) {
+        showMessage("Password must contain at least 8 characters.");
+        return;
+    }
+    if (password !== confirmPassword) {
+        showMessage("Your passwords do not match.");
+        return;
+    }
+    button.disabled = true;
+    button.textContent = "Creating account...";
+    try {
+        const { data, error } = await supabase.auth.signUp({
+            email: email,
+            password: password,
+            options: {
+                data: {
+                    full_name: fullName,
+                    phone: phone
+                }
+            }
+        });
+        if (error) throw error;
+        if (data.user && data.session) {
+            await supabase.auth.signOut();
+        }
+        showMessage(
+            "Your account registration was successful. Please check your email and click the verification link before signing in.",
+            true
+        );
+        form.reset();
+    } catch (error) {
+        showMessage(error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Create Account";
+    }
+});
+</script>
+</body>
+</html>

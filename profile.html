@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEP - My Profile</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f5f9;
+    color: #263247;
+}
+
+header {
+    background: #142b4a;
+    color: white;
+    padding: 25px 20px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+}
+
+header p {
+    margin: 0;
+    color: #d8e0eb;
+    font-size: 13px;
+}
+
+.container {
+    max-width: 750px;
+    margin: 30px auto;
+    padding: 0 15px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+}
+
+.section-title {
+    color: #b18a35;
+    border-bottom: 1px solid #e8e8e8;
+    padding-bottom: 12px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d7dce4;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+input:disabled {
+    background: #f1f3f6;
+    color: #555;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    background: #142b4a;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+}
+
+#message {
+    display: none;
+    padding: 12px;
+    border-radius: 6px;
+    margin: 15px 0;
+    font-size: 14px;
+}
+
+.back-link {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #142b4a;
+    text-decoration: none;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #777;
+    font-size: 12px;
+}
+
+@media(max-width: 600px) {
+    .card {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Government Empowerment Portal</h1>
+    <p>GEP Independent Information Platform</p>
+</header>
+
+<div class="container">
+<div class="card">
+
+<h2 class="section-title">My Profile</h2>
+
+<form id="profileForm">
+
+<div class="form-group">
+<label for="fullName">Full Name</label>
+<input type="text" id="fullName" required>
+</div>
+
+<div class="form-group">
+<label for="email">Email Address</label>
+<input type="email" id="email" disabled>
+</div>
+
+<div class="form-group">
+<label for="phone">Phone Number</label>
+<input type="tel" id="phone">
+</div>
+
+<div class="form-group">
+<label for="city">City</label>
+<input type="text" id="city">
+</div>
+
+<div class="form-group">
+<label for="state">State</label>
+<input type="text" id="state">
+</div>
+
+<div id="message"></div>
+
+<button type="submit" id="saveButton">
+Save Profile
+</button>
+
+</form>
+
+<a href="dashboard.html" class="back-link">
+Back to Dashboard
+</a>
+
+</div>
+</div>
+
+
+<script type="module">
+import { supabase } from "./supabase.js";
+
+const form = document.getElementById("profileForm");
+const message = document.getElementById("message");
+const saveButton = document.getElementById("saveButton");
+
+function showMessage(text, success = false) {
+    message.style.display = "block";
+    message.style.background = success ? "#e5f6ec" : "#fdeaea";
+    message.style.color = success ? "#176b38" : "#a12626";
+    message.textContent = text;
+}
+
+async function loadProfile() {
+
+    const { data: authData, error: authError } =
+        await supabase.auth.getUser();
+
+    if (authError || !authData.user) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    const user = authData.user;
+
+    const { data, error } = await supabase
+        .from("profiles")
+        .select("full_name, email, phone, city, state")
+        .eq("id", user.id)
+        .single();
+
+    if (error) {
+        showMessage("Unable to load your profile.");
+        return;
+    }
+
+    document.getElementById("fullName").value =
+        data.full_name || "";
+
+    document.getElementById("email").value =
+        data.email || user.email || "";
+
+    document.getElementById("phone").value =
+        data.phone || "";
+
+    document.getElementById("city").value =
+        data.city || "";
+
+    document.getElementById("state").value =
+        data.state || "";
+}
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    try {
+
+        const { data: authData, error: authError } =
+            await supabase.auth.getUser();
+
+        if (authError || !authData.user) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        const user = authData.user;
+
+        const { error } = await supabase
+            .from("profiles")
+            .update({
+                full_name: document.getElementById("fullName").value.trim(),
+                phone: document.getElementById("phone").value.trim(),
+                city: document.getElementById("city").value.trim(),
+                state: document.getElementById("state").value.trim()
+            })
+            .eq("id", user.id);
+
+        if (error) throw error;
+
+        showMessage("Profile updated successfully.", true);
+
+    } catch (error) {
+        showMessage(error.message || "Unable to save profile.");
+    } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "Save Profile";
+    }
+});
+
+loadProfile();
+</script>
+
+</body>
+</html>

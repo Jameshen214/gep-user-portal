@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEP - Application Status</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f5f9;
+    color: #263247;
+}
+
+header {
+    background: #142b4a;
+    color: white;
+    padding: 25px 20px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+}
+
+header p {
+    margin: 0;
+    color: #d8e0eb;
+    font-size: 13px;
+}
+
+.container {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 0 15px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+}
+
+.section-title {
+    color: #b18a35;
+    border-bottom: 1px solid #e8e8e8;
+    padding-bottom: 12px;
+}
+
+.application {
+    border: 1px solid #e1e5eb;
+    border-radius: 8px;
+    padding: 18px;
+    margin-top: 18px;
+}
+
+.application p {
+    margin: 10px 0;
+    font-size: 14px;
+}
+
+.status {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.pending {
+    background: #fff3d6;
+    color: #856404;
+}
+
+.verified {
+    background: #e5f6ec;
+    color: #176b38;
+}
+
+.rejected {
+    background: #fdeaea;
+    color: #a12626;
+}
+
+.notice {
+    background: #fff8e8;
+    color: #725719;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+#message {
+    padding: 12px;
+    margin-top: 15px;
+    display: none;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.back-link {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #142b4a;
+    text-decoration: none;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #777;
+    font-size: 12px;
+}
+
+@media(max-width: 600px) {
+    .card {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Government Empowerment Portal</h1>
+    <p>GEP Independent Information Platform</p>
+</header>
+
+<div class="container">
+<div class="card">
+
+<h2 class="section-title">Application Status</h2>
+
+
+<div id="applications">
+    Loading application records...
+</div>
+
+<div id="message"></div>
+
+<a href="dashboard.html" class="back-link">
+    Back to Dashboard
+</a>
+
+</div>
+</div>
+
+
+<script type="module">
+import { supabase } from "./supabase.js";
+
+const applicationsContainer =
+    document.getElementById("applications");
+
+const message =
+    document.getElementById("message");
+
+function showMessage(text) {
+    message.style.display = "block";
+    message.textContent = text;
+}
+
+function formatDate(date) {
+    if (!date) return "Not available";
+
+    return new Date(date).toLocaleDateString();
+}
+
+function getStatusClass(status) {
+    if (status === "Verified") return "verified";
+    if (status === "Rejected") return "rejected";
+
+    return "pending";
+}
+
+async function loadApplications() {
+
+    const { data: authData, error: authError } =
+        await supabase.auth.getUser();
+
+    if (authError || !authData.user) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    const { data, error } = await supabase
+        .from("applications")
+        .select("id, assistance_category, status, created_at")
+        .eq("user_id", authData.user.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        applicationsContainer.textContent =
+            "Unable to load application records.";
+        return;
+    }
+
+    applicationsContainer.innerHTML = "";
+
+    if (!data || data.length === 0) {
+        applicationsContainer.textContent =
+            "You have not submitted any applications yet.";
+        return;
+    }
+
+    data.forEach(application => {
+
+        const card = document.createElement("div");
+        card.className = "application";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Application";
+
+        const category = document.createElement("p");
+        category.textContent =
+            "Program: " + application.assistance_category;
+
+        const date = document.createElement("p");
+        date.textContent =
+            "Submission Date: " +
+            formatDate(application.created_at);
+
+        const status = document.createElement("span");
+        status.className =
+            "status " + getStatusClass(application.status);
+
+        status.textContent =
+            "Status: " + application.status;
+
+        card.appendChild(heading);
+        card.appendChild(category);
+        card.appendChild(date);
+        card.appendChild(status);
+
+        applicationsContainer.appendChild(card);
+    });
+}
+
+loadApplications();
+</script>
+
+</body>
+</html>
